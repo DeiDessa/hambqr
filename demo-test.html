@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hamburgaria QR - Teste do Fluxo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/7.2.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode.js/1.5.3/qrcode.min.js"></script>
+    <style>
+        body { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .card { border: none; box-shadow: 0 4px 15px rgba(0,0,0,0.2); }
+        .btn-qr { font-size: 1.2rem; padding: 12px 24px; }
+    </style>
+</head>
+<body class="py-4">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-12 col-md-8">
+                <div class="text-center text-white mb-4">
+                    <h1>Hamburgaria QR - Sistema de Pedidos</h1>
+                    <p class="lead">Teste o fluxo completo: QR → Menu → Pedido → Status</p>
+                </div>
+
+                <!-- QR Generator Section -->
+                <div class="card mb-4">
+                    <div class="card-header bg-primary">
+                        <h5 class="mb-0 text-white"><i class="fas fa-qrcode me-2"></i>Gerar QR Codes</h5>
+                    </div>
+                    <div class="card-body">
+                        <p>Escaneie um dos QR codes abaixo (mesa 1, 2 ou 3):</p>
+                        <div class="mb-3">
+                            <label for="numTables" class="form-label">Número de Mesas para Gerar QR:</label>
+                            <input type="number" id="numTables" class="form-control w-auto d-inline-block" value="3" min="1" max="20">
+                            <button class="btn btn-primary ms-2" onclick="generateQRCodes(); generateQuickLinks();">Gerar QRs</button>
+                        </div>
+                        <div id="qr-codes-container" class="row">
+                            <!-- QR codes will be generated here -->
+                        </div>
+                        <div id="copy-feedback" class="alert alert-success mt-3 d-none" role="alert">
+                            Link copiado para a área de transferência!
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Test Links Section -->
+                <div class="card mb-4">
+                    <div class="card-header bg-success">
+                        <h5 class="mb-0 text-white"><i class="fas fa-link me-2"></i>Links para Teste Rápido</h5>
+                    </div>
+                    <div class="card-body" id="quick-test-links">
+                        <p>Clique em um link para simular a leitura do QR:</p>
+                        <div id="quick-links-container">
+                            <!-- Quick links will be generated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Info Section -->
+                <div class="card mt-4 bg-light">
+                    <div class="card-body">
+                        <h6><i class="fas fa-info-circle me-2 text-info"></i>Fluxo de Teste:</h6>
+                        <ol class="mb-0">
+                            <li>Clique em um dos botões de menu acima</li>
+                            <li>O cliente verá a página do menu identificado com a mesa</li>
+                            <li>Adicione produtos ao carrinho</li>
+                            <li>Clique em "Enviar Pedido"</li>
+                            <li>Você será redirecionado para a página de Status do Pedido</li>
+                            <li>No Admin, você pode atualizar o status do pedido</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let baseUrl = '';
+        const menuPath = '/menu'; // Standardize menu path
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Determine baseUrl more robustly
+            if (window.location.origin === 'file://') {
+                // For local file access, assume the Vite dev server default port
+                baseUrl = 'http://localhost:5173';
+            } else {
+                // For hosted environments, use the current origin
+                baseUrl = window.location.origin;
+            }
+            // If the application is served from a subdirectory, adjust baseUrl
+            // Example: if served from http://localhost/Hamburgaria-QR/
+            // if (window.location.pathname.includes('/Hamburgaria-QR/')) {
+            //     baseUrl += '/Hamburgaria-QR';
+            // }
+
+            generateQRCodes();
+            generateQuickLinks();
+        });
+
+        function generateQRCodes() {
+            const numTables = parseInt(document.getElementById('numTables').value, 10);
+            const qrContainer = document.getElementById('qr-codes-container');
+            qrContainer.innerHTML = ''; // Clear previous QRs
+
+            for (let i = 1; i <= numTables; i++) {
+                const url = `${baseUrl}${menuPath}?mesa=${i}`;
+                const colDiv = document.createElement('div');
+                colDiv.className = 'col-md-4 text-center mb-4';
+                colDiv.innerHTML = `
+                    <h6>Mesa ${i}</h6>
+                    <div id="qrcode-${i}" class="mb-3"></div>
+                    <small class="text-muted d-block mb-2">${url}</small>
+                    <button class="btn btn-outline-primary btn-sm" onclick="copyLink(${i})">Copiar link</button>
+                `;
+                qrContainer.appendChild(colDiv);
+
+                new QRCode(document.getElementById(`qrcode-${i}`), {
+                    text: url,
+                    width: 150,
+                    height: 150,
+                    colorDark : "#000000",
+                    colorLight : "#ffffff",
+                    correctLevel : QRCode.CorrectLevel.H
+                });
+            }
+        }
+
+        function generateQuickLinks() {
+            const numTables = parseInt(document.getElementById('numTables').value, 10);
+            const quickLinksContainer = document.getElementById('quick-links-container');
+            quickLinksContainer.innerHTML = ''; // Clear previous links
+
+            for (let i = 1; i <= numTables; i++) {
+                const url = `${baseUrl}${menuPath}?mesa=${i}`;
+                const link = document.createElement('a');
+                link.href = url;
+                link.target = '_blank';
+                link.className = 'btn btn-primary btn-qr me-2 mb-2';
+                link.innerHTML = `<i class="fas fa-restaurant me-2"></i>Menu Mesa ${i}`;
+                quickLinksContainer.appendChild(link);
+            }
+        }
+
+        function copyLink(mesa) {
+            const url = `${baseUrl}${menuPath}?mesa=${mesa}`;
+            navigator.clipboard.writeText(url).then(() => {
+                const feedback = document.getElementById('copy-feedback');
+                feedback.textContent = `Link da mesa ${mesa} copiado para a área de transferência!`;
+                feedback.classList.remove('d-none');
+                setTimeout(() => feedback.classList.add('d-none'), 3000); // Hide after 3 seconds
+            }).catch(err => {
+                console.error('Erro ao copiar:', err);
+                alert('Erro ao copiar o link. Por favor, tente novamente.'); // Fallback alert
+            });
+        }
+    </script>
+</body>
+</html>

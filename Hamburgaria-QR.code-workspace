@@ -1,0 +1,15 @@
+{
+	"folders": [
+		{
+			"path": "."
+		}
+	],
+	"settings": {
+		"geminicodeassist.agentDebugMode": true
+	},
+	"extensions": {
+		"recommendations": [
+			"google.geminicodeassist"
+		]
+	}
+}
