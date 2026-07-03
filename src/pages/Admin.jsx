@@ -5,6 +5,7 @@ import Header from '@/components/Header';
 import AdminOrderItem from '@/components/AdminOrderItem';
 import EditProductModal from '@/components/EditProductModal';
 import ConfirmModal from '@/components/ConfirmModal';
+import ClearAllDataModal from '@/components/ClearAllDataModal';
 import { BASE_URL } from '@/services/api';
 import { useToast } from '@/components/ToastProvider';
 import { formatPrice } from '@/components/format';
@@ -16,15 +17,16 @@ function Admin() {
   const [editingProduct, setEditingProduct] = useState(null);
   const [productToDelete, setProductToDelete] = useState(null);
   const [showAddModal, setShowAddModal] = useState(false);
+  const [showClearDataModal, setShowClearDataModal] = useState(false);
   
   const { isAdmin, loading: authLoading } = useAuth();
   const { addToast } = useToast();
 
   const handleAdicionarProduto = async (values) => {
-  if (await adicionarNovoProduto(values)) {
-    setShowAddModal(false);
-  }
-};
+    if (await adicionarNovoProduto(values)) {
+      setShowAddModal(false);
+    }
+  };
 
   // Callback para quando um novo pedido chega via Socket (gerenciado pelo hook)
   const handleNewOrderNotify = useCallback((dados) => {
@@ -58,6 +60,10 @@ function Admin() {
     if (await excluirProduto(id)) {
       setProductToDelete(null);
     }
+  };
+
+  const handleClearData = () => {
+    setShowClearDataModal(true);
   };
 
   if (authLoading) return <div className="text-center p-5">Carregando...</div>;
@@ -195,6 +201,36 @@ function Admin() {
           </section>
         </div>
       </div>
+
+      {/* Secção de Gerenciamento de Dados */}
+      <div className="row mb-4">
+        <div className="col-12">
+          <section className="card border-danger">
+            <div className="card-header bg-danger text-white">
+              <h2 className="card-title mb-0">
+                <i className="fas fa-exclamation-triangle me-2"></i>
+                Gerenciamento de Dados do Sistema
+              </h2>
+            </div>
+            <div className="card-body">
+              <p className="text-muted mb-3">
+                Operações sensíveis que afetam toda a base de dados.
+              </p>
+              <button
+                className="btn btn-danger"
+                onClick={handleClearData}
+              >
+                <i className="fas fa-trash-alt me-2"></i>
+                Apagar Todos os Pedidos
+              </button>
+              <small className="text-danger d-block mt-2">
+                ⚠️ Esta ação é irreversível!
+              </small>
+            </div>
+          </section>
+        </div>
+      </div>
+
       {editingProduct && (
         <EditProductModal
           produto={editingProduct}
@@ -218,6 +254,11 @@ function Admin() {
           onCancel={() => setProductToDelete(null)}
         />
       )}
+
+      <ClearAllDataModal
+        show={showClearDataModal}
+        onClose={() => setShowClearDataModal(false)}
+      />
     </div>
   );
   
